@@ -144,6 +144,10 @@ struct ReaderPreferencesTests {
         prefs.appLanguage = .korean
         #expect(defaults.array(forKey: ReaderPreferences.appleLanguagesKey) as? [String] == ["ko"])
         #expect(ReaderPreferences(defaults: defaults).appLanguage == .korean)
+
+        prefs.appLanguage = .chinese
+        #expect(defaults.array(forKey: ReaderPreferences.appleLanguagesKey) as? [String] == ["zh-Hans"])
+        #expect(ReaderPreferences(defaults: defaults).appLanguage == .chinese)
     }
 
     @Test func systemDefaultOnASupportedLanguageLeavesItToMacOS() {

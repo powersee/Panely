@@ -20,6 +20,10 @@ struct ReaderViewModelAppLanguageTests {
         vm.appLanguage = .english
 
         #expect(String(localized: "Bookmarks", bundle: vm.localization.bundle) == "Bookmarks")
+
+        vm.appLanguage = .chinese
+        #expect(vm.localization.language == "zh-Hans")
+        #expect(String(localized: "Bookmarks", bundle: vm.localization.bundle) == "书签")
     }
 
     @Test func savedChoiceIsAppliedAtLaunch() {
@@ -30,6 +34,13 @@ struct ReaderViewModelAppLanguageTests {
 
         #expect(vm.appLanguage == .korean)
         #expect(vm.localization.language == "ko")
+
+        let chineseDefaults = InMemoryKeyValueStore([
+            ReaderPreferences.appLanguageKey: AppLanguage.chinese.rawValue,
+        ])
+        let chineseVM = makeTestViewModel(keyValueStore: chineseDefaults)
+        #expect(chineseVM.appLanguage == .chinese)
+        #expect(chineseVM.localization.language == "zh-Hans")
     }
 
     @Test func switchingLanguageLeavesOtherInstancesAlone() {

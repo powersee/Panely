@@ -52,6 +52,13 @@ struct AppMenuLocalizationTests {
         localizer.apply()
         #expect(fullScreen.title == "전체 화면 종료")
 
+        localization.apply(.chinese)
+        localizer.apply()
+        #expect(menu.items.map(\.title) == ["Panely", "文件", "编辑", "显示", "窗口", "帮助"])
+        #expect(quit.title == "退出 Panely")
+        #expect(copy.title == "拷贝")
+        #expect(fullScreen.title == "退出全屏")
+
         localization.apply(.english)
         localizer.apply()
         #expect(menu.items.map(\.title) == ["Panely", "File", "Edit", "View", "Window", "Help"])

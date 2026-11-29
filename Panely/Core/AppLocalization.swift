@@ -22,7 +22,7 @@ nonisolated final class AppLocalization: @unchecked Sendable {
     static let shared = AppLocalization()
 
     /// Localizations Panely ships, by language code.
-    static let supportedLanguages = ["en", "ko"]
+    static let supportedLanguages = ["en", "ko", "zh-Hans"]
     /// Shown when the system language isn't one Panely supports.
     static let fallbackLanguage = "en"
 
@@ -33,7 +33,7 @@ nonisolated final class AppLocalization: @unchecked Sendable {
         current = (language, Self.bundle(for: language))
     }
 
-    /// Language code in effect ("en" / "ko").
+    /// Language code in effect ("en", "ko" or "zh-Hans").
     var language: String {
         access(keyPath: \.language)
         return lock.withLock { current.language }
@@ -70,14 +70,24 @@ nonisolated final class AppLocalization: @unchecked Sendable {
         switch selection {
         case .english: "en"
         case .korean: "ko"
+        case .chinese: "zh-Hans"
         case .system: supportedLanguage(for: systemLanguages.first) ?? fallbackLanguage
         }
     }
 
-    /// `ko-KR` → `ko`; `nil` for a language Panely doesn't ship.
+    /// Maps a locale identifier to one of Panely's supported localizations.
     static func supportedLanguage(for identifier: String?) -> String? {
         guard let identifier else { return nil }
-        let code = Locale(identifier: identifier).language.languageCode?.identifier ?? identifier
+        let locale = Locale(identifier: identifier)
+        let code = locale.language.languageCode?.identifier ?? identifier
+        if code == "zh" {
+            let script = locale.language.script?.identifier
+            let region = locale.region?.identifier
+            if script == "Hans" || (script == nil && ["CN", "SG"].contains(region)) {
+                return "zh-Hans"
+            }
+            return nil
+        }
         return supportedLanguages.contains(code) ? code : nil
     }
 
@@ -89,7 +99,7 @@ nonisolated final class AppLocalization: @unchecked Sendable {
     /// system menus would disagree with Panely's English.
     static func appleLanguagesOverride(for selection: AppLanguage, systemLanguages: [String]) -> [String]? {
         switch selection {
-        case .english, .korean:
+        case .english, .korean, .chinese:
             [selection.rawValue]
         case .system:
             supportedLanguage(for: systemLanguages.first) == nil ? [fallbackLanguage] : nil

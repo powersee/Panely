@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// General preferences — currently the interface language. Language names
-/// are shown in their own language ("English", "한국어") so the right one is
-/// recognizable whatever language the UI is in right now.
+/// are shown in their own language ("English", "한국어", "简体中文") so the right
+/// one is recognizable whatever language the UI is in right now.
 ///
 /// A choice applies immediately, including the standard macOS menus.
 @MainActor
@@ -36,6 +36,7 @@ struct GeneralSettingsView: View {
         case .system: Text("System Default")
         case .english: Text(verbatim: "English")
         case .korean: Text(verbatim: "한국어")
+        case .chinese: Text(verbatim: "简体中文")
         }
     }
 }
